@@ -100,7 +100,7 @@ struct ReferencesPanel: View {
             let recents = store.recentScopes(providerID: provider.id)
                 .filter { $0.id != detectedScope?.id }
             if !recents.isEmpty {
-                Section("Recent") {
+                Section(loc("Recent")) {
                     ForEach(recents) { scope in
                         Button {
                             selectScope(scope, recordRecent: true)
@@ -158,7 +158,7 @@ struct ReferencesPanel: View {
     private var addScopeInput: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                TextField("owner/name or URL", text: $customScopeInput)
+                TextField(loc("owner/name or URL"), text: $customScopeInput)
                     .textFieldStyle(.roundedBorder)
                     .controlSize(.small)
                     .focused($customScopeFieldFocused)
@@ -176,7 +176,7 @@ struct ReferencesPanel: View {
                             .foregroundStyle(.tint)
                     }
                     .buttonStyle(.plain)
-                    .help("Add")
+                    .help(loc("Add"))
                     .disabled(customScopeInput.trimmingCharacters(in: .whitespaces).isEmpty)
 
                     Button {
@@ -187,7 +187,7 @@ struct ReferencesPanel: View {
                             .foregroundStyle(.tertiary)
                     }
                     .buttonStyle(.plain)
-                    .help("Cancel")
+                    .help(loc("Cancel"))
                 }
             }
 
@@ -258,7 +258,7 @@ struct ReferencesPanel: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Refresh")
+            .help(loc("Refresh"))
             .disabled(loadingKeys.contains(currentKey) || (provider.scopeKind != nil && selectedScope == nil))
         }
     }
@@ -275,7 +275,7 @@ struct ReferencesPanel: View {
         } else if loadingKeys.contains(currentKey) {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("Loading…")
+                Text(loc("Loading…"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -334,7 +334,7 @@ struct ReferencesPanel: View {
     }
 
     private var emptyState: some View {
-        Text("No open \(selectedFlavor == "pr" ? "pull requests" : "items").")
+        Text("No open \(selectedFlavor == "pr" ? loc("pull requests") : loc("items")).")
             .font(.caption)
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .center)

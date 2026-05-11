@@ -15,15 +15,14 @@ struct ProjectsSettingsView: View {
                 Button {
                     store.addProjectByPickingFolder()
                 } label: {
-                    Label("Add project…", systemImage: "plus")
+                    Label(loc("Add project…"), systemImage: "plus")
                 }
                 .buttonStyle(.plain)
                 .padding(.leading, 6)
                 .padding(.top, 4)
 
                 Text(
-                    "Projects set the working directory for new sessions. "
-                        + "Selecting a project in the launcher filters the session list to that project."
+                    loc("Projects set the working directory for new sessions. Selecting a project in the launcher filters the session list to that project.")
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -37,7 +36,7 @@ struct ProjectsSettingsView: View {
     }
 
     private var emptyState: some View {
-        Text("No projects yet. Add one to set its folder as the working directory for new sessions.")
+        Text(loc("No projects yet. Add one to set its folder as the working directory for new sessions."))
             .font(.callout)
             .foregroundStyle(.secondary)
             .padding(.leading, 6)
@@ -81,7 +80,7 @@ private struct ProjectRow: View {
                 .frame(width: 32, height: 32)
 
             VStack(alignment: .leading, spacing: 4) {
-                TextField("Project name", text: $labelDraft, onCommit: commitLabel)
+                TextField(loc("Project name"), text: $labelDraft, onCommit: commitLabel)
                     .textFieldStyle(.roundedBorder)
                     .font(.system(size: 13, weight: .semibold))
                     .onAppear { labelDraft = project.label ?? project.displayName }
@@ -105,7 +104,7 @@ private struct ProjectRow: View {
                     .foregroundStyle(.red)
             }
             .buttonStyle(.plain)
-            .help("Remove project")
+            .help(loc("Remove project"))
         }
     }
 

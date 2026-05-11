@@ -85,13 +85,13 @@ enum HarnessSchemas {
         case "codex":
             return HarnessFlagSchema(
                 toggles: [
-                    HarnessToggleSpec(key: "yolo", label: "YOLO mode", cliFlag: "--yolo")
+                    HarnessToggleSpec(key: "yolo", label: loc("YOLO mode"), cliFlag: "--yolo")
                 ]
             )
         case "opencode":
             return HarnessFlagSchema(
                 toggles: [
-                    HarnessToggleSpec(key: "yolo", label: "YOLO mode", cliFlag: "--yolo")
+                    HarnessToggleSpec(key: "yolo", label: loc("YOLO mode"), cliFlag: "--yolo")
                 ]
             )
         case "claude-code":
@@ -99,23 +99,23 @@ enum HarnessSchemas {
                 toggles: [
                     HarnessToggleSpec(
                         key: "dangerously-skip-permissions",
-                        label: "YOLO mode",
+                        label: loc("YOLO mode"),
                         cliFlag: "--dangerously-skip-permissions"
                     )
                 ],
                 pickers: [
                     HarnessPickerSpec(
                         key: "permission-mode",
-                        label: "Permission mode",
+                        label: loc("Permission mode"),
                         cliFlag: "--permission-mode",
                         defaultValue: "default",
                         options: [
-                            HarnessPickerOption(value: "default", label: "Default"),
-                            HarnessPickerOption(value: "acceptEdits", label: "Accept edits"),
-                            HarnessPickerOption(value: "plan", label: "Plan only"),
-                            HarnessPickerOption(value: "auto", label: "Auto"),
-                            HarnessPickerOption(value: "dontAsk", label: "Don't ask"),
-                            HarnessPickerOption(value: "bypassPermissions", label: "Bypass permissions")
+                            HarnessPickerOption(value: "default", label: loc("Default")),
+                            HarnessPickerOption(value: "acceptEdits", label: loc("Accept edits")),
+                            HarnessPickerOption(value: "plan", label: loc("Plan only")),
+                            HarnessPickerOption(value: "auto", label: loc("Auto")),
+                            HarnessPickerOption(value: "dontAsk", label: loc("Don't ask")),
+                            HarnessPickerOption(value: "bypassPermissions", label: loc("Bypass permissions"))
                         ]
                     )
                 ]

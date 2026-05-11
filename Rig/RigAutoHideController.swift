@@ -19,6 +19,23 @@ final class RigAutoHideController {
 
     /// Called when the panel reveals — used to refresh session titles.
     var onReveal: (() -> Void)?
+    var targetScreenProvider: (() -> NSScreen?)?
+
+    func refresh() {
+        recomputeFrames()
+        if let triggerPanel, let screenFrame = targetScreen?.visibleFrame {
+            triggerPanel.setFrame(
+                NSRect(
+                    x: screenFrame.minX,
+                    y: screenFrame.minY,
+                    width: triggerWidth,
+                    height: screenFrame.height
+                ),
+                display: true
+            )
+        }
+        panel.setFrame(isRevealed ? revealedFrame : hiddenFrame, display: true)
+    }
 
     private let animationDuration: TimeInterval = 0.40
     /// 0.8s (was 0.3s): the old grace was tight enough that moving the cursor
@@ -71,8 +88,12 @@ final class RigAutoHideController {
         NotificationCenter.default.removeObserver(self)
     }
 
+    private var targetScreen: NSScreen? {
+        targetScreenProvider?() ?? NSScreen.main ?? NSScreen.screens.first
+    }
+
     private func recomputeFrames() {
-        guard let screenFrame = NSScreen.main?.visibleFrame else { return }
+        guard let screenFrame = targetScreen?.visibleFrame else { return }
         revealedFrame = NSRect(
             x: screenFrame.minX,
             y: screenFrame.minY,
@@ -132,7 +153,7 @@ final class RigAutoHideController {
     }
 
     private func installTriggerPanel() {
-        guard let screenFrame = NSScreen.main?.visibleFrame else { return }
+        guard let screenFrame = targetScreen?.visibleFrame else { return }
 
         let triggerRect = NSRect(
             x: screenFrame.minX,
@@ -173,7 +194,7 @@ final class RigAutoHideController {
 
     private func handleScreenChange() {
         recomputeFrames()
-        if let trigger = triggerPanel, let screenFrame = NSScreen.main?.visibleFrame {
+        if let trigger = triggerPanel, let screenFrame = targetScreen?.visibleFrame {
             trigger.setFrame(
                 NSRect(
                     x: screenFrame.minX,

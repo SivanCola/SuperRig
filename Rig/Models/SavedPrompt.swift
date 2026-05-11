@@ -42,9 +42,9 @@ enum PromptSortOrder: String, Codable, CaseIterable, Equatable {
 
     var label: String {
         switch self {
-        case .lastUsed: "Recent"
-        case .created: "Created"
-        case .custom: "Custom"
+        case .lastUsed: loc("Recent")
+        case .created: loc("Created")
+        case .custom: loc("Custom")
         }
     }
 }

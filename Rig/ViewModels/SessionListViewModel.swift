@@ -19,6 +19,7 @@ final class SessionListViewModel: ObservableObject {
     var instantSpaceSwitching = true
     /// Called after a session switch to tuck the sidebar. Set by AppDelegate.
     var onSessionSwitched: (() -> Void)?
+    private var cancellables: Set<AnyCancellable> = []
     private var nextSessionOrdinal = 1
     private var hasStarted = false
     private var focusTask: Task<Void, Never>?
@@ -46,6 +47,7 @@ final class SessionListViewModel: ObservableObject {
         portMonitorSink = portMonitor.$serversBySession.sink { [weak self] newValue in
             self?.serversBySession = newValue
         }
+        observeGhosttyLifecycle()
 
         if isDummyDataMode {
             seedDummyData()
@@ -180,6 +182,8 @@ final class SessionListViewModel: ObservableObject {
             lastError = nil
         } catch is CancellationError {
             return
+        } catch where error.isMissingManagedGhosttySurface {
+            removeStale(session)
         } catch {
             lastError = error.localizedDescription
         }
@@ -371,6 +375,43 @@ final class SessionListViewModel: ObservableObject {
     private func clearPendingFocus(if sessionID: GhosttySession.ID) {
         if pendingFocusSessionID == sessionID {
             pendingFocusSessionID = nil
+        }
+    }
+
+    private func removeStale(_ session: GhosttySession) {
+        portMonitor.removeSession(session.id)
+        ManagedGhosttyWindowRegistry.remove(session.id)
+        withAnimation(.snappy(duration: 0.18)) {
+            sessions.removeAll { $0.id == session.id }
+            if selectedSessionID == session.id {
+                selectedSessionID = sessions.first?.id
+            }
+        }
+    }
+
+    private func observeGhosttyLifecycle() {
+        NSWorkspace.shared.publisher(for: \.runningApplications)
+            .flatMap { _ in
+                NotificationCenter.default.publisher(
+                    for: NSWorkspace.didTerminateApplicationNotification
+                )
+            }
+            .compactMap { $0.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication }
+            .filter { $0.bundleIdentifier == "com.mitchellh.ghostty" }
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.clearAllSessions()
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    private func clearAllSessions() {
+        guard !sessions.isEmpty else { return }
+        portMonitor.removeAll()
+        withAnimation(.snappy(duration: 0.18)) {
+            sessions.removeAll()
+            selectedSessionID = nil
         }
     }
 

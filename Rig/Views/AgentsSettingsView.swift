@@ -28,7 +28,7 @@ struct AgentsSettingsView: View {
                 )
 
                 Text(
-                    "Each agent runs its startup command in a new Ghostty session. Disabled agents are hidden from the launcher row."
+                    loc("Each agent runs its startup command in a new Ghostty session. Disabled agents are hidden from the launcher row.")
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -59,7 +59,7 @@ private struct HarnessRow: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(harness.enabled ? .primary : .tertiary)
 
-                TextField("Startup command", text: $harness.command)
+                TextField(loc("Startup command"), text: $harness.command)
                     .textFieldStyle(.roundedBorder)
                     .font(.system(.callout, design: .monospaced))
                     .disabled(!harness.enabled)

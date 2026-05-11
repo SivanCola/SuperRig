@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 struct RigConfig: Codable, Equatable {
@@ -54,13 +55,17 @@ struct Preferences: Codable, Equatable {
     var alwaysUseWorktrees: Bool = false
     var worktreeLocation: WorktreeLocation = .tmp
     var recentScopesByProvider: [String: [ReferenceScope]] = [:]
+    var language: AppLanguage = .en
+    var screenMode: ScreenMode = .followActive
+    var fixedScreenID: UInt32? = nil
 
     private enum CodingKeys: String, CodingKey {
         case autohideRevealDelay, autohideAnimationDuration, autohideHideGracePeriod
         case autohideTriggerWidth, recentProjectIDs, selectedProjectID, promptSortOrder
         case defaultLaunchMode, instantSpaceSwitching
         case alwaysUseWorktrees, worktreeLocation
-        case recentScopesByProvider
+        case recentScopesByProvider, language
+        case screenMode, fixedScreenID
     }
 
     init() {}
@@ -82,6 +87,9 @@ struct Preferences: Codable, Equatable {
         self.alwaysUseWorktrees = try c.decodeIfPresent(Bool.self, forKey: .alwaysUseWorktrees) ?? false
         self.worktreeLocation = try c.decodeIfPresent(WorktreeLocation.self, forKey: .worktreeLocation) ?? .tmp
         self.recentScopesByProvider = try c.decodeIfPresent([String: [ReferenceScope]].self, forKey: .recentScopesByProvider) ?? [:]
+        self.language = try c.decodeIfPresent(AppLanguage.self, forKey: .language) ?? .en
+        self.screenMode = try c.decodeIfPresent(ScreenMode.self, forKey: .screenMode) ?? .followActive
+        self.fixedScreenID = try c.decodeIfPresent(UInt32.self, forKey: .fixedScreenID)
     }
 }
 
@@ -94,8 +102,8 @@ enum LaunchMode: String, Codable, CaseIterable, Equatable {
 
     var label: String {
         switch self {
-        case .launch: "Launch terminal into project"
-        case .prompt: "Open prompt box"
+        case .launch: loc("Launch terminal into project")
+        case .prompt: loc("Open prompt box")
         }
     }
 }
@@ -106,8 +114,8 @@ enum WorktreeLocation: String, Codable, CaseIterable, Equatable {
 
     var label: String {
         switch self {
-        case .tmp: "Temp directory"
-        case .parentDirectory: "Parent of project"
+        case .tmp: loc("Temp directory")
+        case .parentDirectory: loc("Parent of project")
         }
     }
 }
@@ -121,5 +129,23 @@ extension RigConfig {
             prompts: [],
             preferences: Preferences()
         )
+    }
+}
+
+enum ScreenMode: String, Codable, CaseIterable, Equatable {
+    case followActive
+    case fixed
+
+    var label: String {
+        switch self {
+        case .followActive: loc("Follow active screen")
+        case .fixed: loc("Fixed screen")
+        }
+    }
+}
+
+extension NSScreen {
+    var displayID: UInt32? {
+        deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? UInt32
     }
 }

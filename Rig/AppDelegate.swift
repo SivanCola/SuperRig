@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 final class RigPanel: NSPanel {
@@ -29,9 +30,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         controller: AppleScriptGhosttyController()
     )
 
+    override init() {
+        super.init()
+        Localization.setLanguage(configStore.config.preferences.language)
+    }
+
     private var panel: RigPanel?
     private var autoHide: RigAutoHideController?
     private var settingsWindow: NSWindow?
+    private var cancellables: Set<AnyCancellable> = []
 
     nonisolated func applicationDidFinishLaunching(_ notification: Notification) {
         MainActor.assumeIsolated {
@@ -97,6 +104,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         ]
 
         autoHide = RigAutoHideController(panel: panel)
+        autoHide?.targetScreenProvider = { [weak self] in
+            self?.resolveTargetScreen()
+        }
         panel.orderFrontRegardless()
         viewModel.spaceSwitcher.rigPanel = panel
         viewModel.onSessionSwitched = { [weak self] in
@@ -117,6 +127,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         }
 
         self.panel = panel
+
+        configStore.$config
+            .dropFirst()
+            .removeDuplicates { $0.preferences.screenMode == $1.preferences.screenMode && $0.preferences.fixedScreenID == $1.preferences.fixedScreenID }
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.autoHide?.refresh()
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    private func resolveTargetScreen() -> NSScreen? {
+        let prefs = configStore.config.preferences
+        switch prefs.screenMode {
+        case .followActive:
+            return NSScreen.main
+        case .fixed:
+            guard let targetID = prefs.fixedScreenID else { return NSScreen.main }
+            return NSScreen.screens.first { $0.displayID == targetID } ?? NSScreen.main
+        }
     }
 
     func presentSettingsWindow() {

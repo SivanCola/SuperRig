@@ -42,7 +42,7 @@ struct PromptsSettingsView: View {
                 store.config.preferences.promptSortOrder = .custom
                 focusedMarkerID = id
             } label: {
-                Label("New", systemImage: "plus")
+                Label(loc("New"), systemImage: "plus")
             }
             .controlSize(.regular)
         }
@@ -78,10 +78,10 @@ struct PromptsSettingsView: View {
             Image(systemName: "quote.bubble")
                 .font(.system(size: 32, weight: .light))
                 .foregroundStyle(.tertiary)
-            Text("No saved prompts yet.")
+            Text(loc("No saved prompts yet."))
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            Text("Tap + to create one.")
+            Text(loc("Tap + to create one."))
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }
@@ -114,7 +114,7 @@ private struct PromptRow: View {
                 .multilineTextAlignment(.center)
                 .frame(width: 60)
 
-            TextField("Prompt body", text: $prompt.body, axis: .vertical)
+            TextField(loc("Prompt body"), text: $prompt.body, axis: .vertical)
                 .textFieldStyle(.roundedBorder)
                 .lineLimit(1...3)
 
@@ -127,7 +127,7 @@ private struct PromptRow: View {
                     .foregroundStyle(.red.opacity(0.75))
             }
             .buttonStyle(.borderless)
-            .help("Delete")
+            .help(loc("Delete"))
         }
         .padding(10)
         .background(

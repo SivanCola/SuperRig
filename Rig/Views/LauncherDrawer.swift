@@ -73,7 +73,7 @@ struct LauncherDrawer: View {
                 LauncherIconView(harness: harness, size: 24)
 
                 DrawerActionButton(
-                    tooltip: "Run",
+                    tooltip: loc("Run"),
                     systemImage: "play.fill",
                     action: { runWithWorktree(bringToFront: true) }
                 )
@@ -129,8 +129,8 @@ struct LauncherDrawer: View {
                 // )
                 DrawerActionButton(
                     tooltip: store.config.prompts.isEmpty
-                        ? "No saved prompts — add some in Settings"
-                        : "Saved prompts",
+                        ? loc("No saved prompts — add some in Settings")
+                        : loc("Saved prompts"),
                     systemImage: "quote.bubble",
                     isActive: openPanelID == Self.libraryPanelID,
                     action: { togglePanel(Self.libraryPanelID) }
@@ -159,7 +159,7 @@ struct LauncherDrawer: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Close")
+                .help(loc("Close"))
             }
 
             // Worktree name — right below toolbar when badge is on
@@ -216,7 +216,7 @@ struct LauncherDrawer: View {
                     .padding(.vertical, 6)
 
                     if composer.isEmpty {
-                        Text("Prompt")
+                        Text(loc("Prompt"))
                             .font(.system(size: 12))
                             .foregroundStyle(.tertiary)
                             .padding(.horizontal, 8)
@@ -291,7 +291,7 @@ struct LauncherDrawer: View {
 
     private var worktreeBadge: some View {
         DrawerActionButton(
-            tooltip: worktreeEnabled ? "Disable worktree" : "Create a worktree",
+            tooltip: worktreeEnabled ? loc("Disable worktree") : loc("Create a worktree"),
             systemImage: "arrow.triangle.branch",
             isActive: worktreeEnabled,
             action: {

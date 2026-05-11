@@ -6,13 +6,13 @@ struct SettingsView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                Label("General", systemImage: "gearshape.fill")
+                Label(loc("General"), systemImage: "gearshape.fill")
                     .tag(SettingsTab.general)
-                Label("Agents", systemImage: "sparkles.rectangle.stack")
+                Label(loc("Agents"), systemImage: "sparkles.rectangle.stack")
                     .tag(SettingsTab.agents)
-                Label("Prompts", systemImage: "quote.bubble")
+                Label(loc("Prompts"), systemImage: "quote.bubble")
                     .tag(SettingsTab.prompts)
-                Label("Projects", systemImage: "folder")
+                Label(loc("Projects"), systemImage: "folder")
                     .tag(SettingsTab.projects)
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 240)
@@ -20,16 +20,16 @@ struct SettingsView: View {
             switch selection {
             case .general:
                 GeneralSettingsView()
-                    .navigationTitle("General")
+                    .navigationTitle(loc("General"))
             case .agents:
                 AgentsSettingsView()
-                    .navigationTitle("Agents")
+                    .navigationTitle(loc("Agents"))
             case .prompts:
                 PromptsSettingsView()
-                    .navigationTitle("Prompts")
+                    .navigationTitle(loc("Prompts"))
             case .projects:
                 ProjectsSettingsView()
-                    .navigationTitle("Projects")
+                    .navigationTitle(loc("Projects"))
             }
         }
         .frame(minWidth: 640, minHeight: 460)

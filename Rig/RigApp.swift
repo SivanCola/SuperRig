@@ -9,7 +9,7 @@ struct RigApp: App {
             .defaultLaunchBehavior(.suppressed)
             .commands {
                 CommandGroup(after: .appInfo) {
-                    Button("Settings…") {
+                    Button(loc("Settings…")) {
                         appDelegate.presentSettingsWindow()
                     }
                     .keyboardShortcut(",")

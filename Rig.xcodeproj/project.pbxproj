@@ -45,6 +45,7 @@
 		B00000000000000000000030 /* ManagedGhosttyWindowRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000012F /* ManagedGhosttyWindowRegistry.swift */; };
 		B00000000000000000000031 /* PortMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000130 /* PortMonitor.swift */; };
 		B00000000000000000000032 /* WorktreeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000131 /* WorktreeManager.swift */; };
+			B00000000000000000000033 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000132 /* Localization.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -102,6 +103,7 @@
 		A0000000000000000000012F /* ManagedGhosttyWindowRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagedGhosttyWindowRegistry.swift; sourceTree = "<group>"; };
 		A00000000000000000000130 /* PortMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortMonitor.swift; sourceTree = "<group>"; };
 		A00000000000000000000131 /* WorktreeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorktreeManager.swift; sourceTree = "<group>"; };
+			A00000000000000000000132 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,6 +160,7 @@
 				A0000000000000000000012D /* Rig-Bridging-Header.h */,
 				A00000000000000000000126 /* riglogocut1.avif */,
 				A00000000000000000000111 /* Assets.xcassets */,
+					A00000000000000000000132 /* Localization.swift */,
 			);
 			path = Rig;
 			sourceTree = "<group>";
@@ -314,7 +317,7 @@
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
+					en,
 				Base,
 			);
 			mainGroup = A00000000000000000000002;
@@ -388,6 +391,7 @@
 				B00000000000000000000003 /* ContentView.swift in Sources */,
 				B00000000000000000000004 /* SessionRowView.swift in Sources */,
 				B0000000000000000000000E /* LauncherRowView.swift in Sources */,
+					B00000000000000000000033 /* Localization.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

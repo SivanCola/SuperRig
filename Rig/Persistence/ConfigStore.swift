@@ -161,8 +161,8 @@ extension ConfigStore {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Choose"
-        panel.message = "Select a project folder"
+        panel.prompt = loc("Choose")
+        panel.message = loc("Select a project folder")
         panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser
         guard panel.runModal() == .OK, let url = panel.url else { return }
         addProject(path: url.path)

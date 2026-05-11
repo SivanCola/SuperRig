@@ -71,13 +71,13 @@ struct ContentView: View {
             return .ignored
         }
         .alert(
-            "Rig hit a snag",
+            loc("Rig hit a snag"),
             isPresented: Binding(
                 get: { viewModel.lastError != nil },
                 set: { if !$0 { viewModel.dismissError() } }
             )
         ) {
-            Button("OK") { viewModel.dismissError() }
+            Button(loc("OK")) { viewModel.dismissError() }
         } message: {
             Text(viewModel.lastError ?? "")
         }
@@ -140,7 +140,7 @@ struct ContentView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Settings")
+        .help(loc("Settings"))
         .padding(.top, 12)
         .padding(.trailing, 14)
     }
@@ -220,23 +220,23 @@ struct ContentView: View {
                 Button {
                     arrangeWindows(.cascade)
                 } label: {
-                    Label("Cascade", systemImage: "rectangle.stack")
+                    Label(loc("Cascade"), systemImage: "rectangle.stack")
                 }
                 Button {
                     arrangeWindows(.grid)
                 } label: {
-                    Label("Grid", systemImage: "square.grid.2x2")
+                    Label(loc("Grid"), systemImage: "square.grid.2x2")
                 }
                 Button {
                     arrangeWindows(.sideBySide)
                 } label: {
-                    Label("Side by Side", systemImage: "rectangle.split.3x1")
+                    Label(loc("Side by Side"), systemImage: "rectangle.split.3x1")
                 }
                 Divider()
                 Button {
                     arrangeWindows(.fillScreen)
                 } label: {
-                    Label("Fill Screen", systemImage: "arrow.up.left.and.arrow.down.right")
+                    Label(loc("Fill Screen"), systemImage: "arrow.up.left.and.arrow.down.right")
                 }
             } label: {
                 Image(systemName: "rectangle.3.group")
@@ -248,7 +248,7 @@ struct ContentView: View {
             .menuStyle(.button)
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
-            .help("Arrange windows")
+            .help(loc("Arrange windows"))
 
             Spacer()
         }
@@ -322,11 +322,11 @@ struct ContentView: View {
         .buttonStyle(.plain)
         .id(sessionRowIdentity(session, servers: servers))
         .contextMenu {
-            Button("Remove") {
+            Button(loc("Remove")) {
                 viewModel.remove(session)
             }
             Divider()
-            Button("Remove All") {
+            Button(loc("Remove All")) {
                 viewModel.removeAll()
             }
         }
@@ -360,7 +360,7 @@ struct ContentView: View {
         let orphans = viewModel.sessions.filter { $0.projectID == nil }
         if !orphans.isEmpty {
             groups.append(
-                SessionGroup(id: "no-project", title: "No project", sessions: orphans)
+                SessionGroup(id: "no-project", title: loc("No project"), sessions: orphans)
             )
         }
         return groups

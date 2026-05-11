@@ -28,7 +28,7 @@ struct SessionRowView: View {
                 Image(systemName: "eye.slash")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.tertiary)
-                    .help("Backgrounded — click to bring forward")
+                    .help(loc("Backgrounded — click to bring forward"))
             }
 
             Spacer(minLength: 0)
@@ -83,7 +83,7 @@ struct SessionRowView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help("Open beside Ghostty")
+                        .help(loc("Open beside Ghostty"))
 
                         // TODO(native-split): Re-enable after the fullscreen
                         // Split View prototype is reliable. The best version

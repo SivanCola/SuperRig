@@ -17,7 +17,7 @@ struct ProjectSelectorView: View {
 
     private var triggerLabel: some View {
         HStack(spacing: 4) {
-            Text(store.selectedProject?.displayName ?? "All projects")
+            Text(store.selectedProject?.displayName ?? loc("All projects"))
                 .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -50,9 +50,9 @@ struct ProjectSelectorView: View {
             store.clearProjectSelection()
         } label: {
             if isAllSelected {
-                Label("All projects", systemImage: "checkmark")
+                Label(loc("All projects"), systemImage: "checkmark")
             } else {
-                Text("All projects")
+                Text(loc("All projects"))
             }
         }
 
@@ -73,7 +73,7 @@ struct ProjectSelectorView: View {
 
         if !overflow.isEmpty {
             Divider()
-            Menu("Show all") {
+            Menu(loc("Show all")) {
                 ForEach(overflow) { project in
                     Button {
                         store.selectProject(id: project.id)
@@ -89,7 +89,7 @@ struct ProjectSelectorView: View {
         Button {
             store.addProjectByPickingFolder()
         } label: {
-            Label("Add project…", systemImage: "plus")
+            Label(loc("Add project…"), systemImage: "plus")
         }
     }
 }
