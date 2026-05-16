@@ -130,7 +130,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
         configStore.$config
             .dropFirst()
-            .removeDuplicates { $0.preferences.screenMode == $1.preferences.screenMode && $0.preferences.fixedScreenID == $1.preferences.fixedScreenID }
+            .removeDuplicates {
+                $0.preferences.screenMode == $1.preferences.screenMode
+                    && $0.preferences.fixedScreenID == $1.preferences.fixedScreenID
+            }
             .sink { [weak self] _ in
                 MainActor.assumeIsolated {
                     self?.autoHide?.refresh()
@@ -166,7 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             backing: .buffered,
             defer: false
         )
-        window.title = "Rig Settings"
+        window.title = loc("Rig Settings")
         window.titleVisibility = .visible
         window.toolbarStyle = .unified
         window.contentView = NSHostingView(rootView: view)

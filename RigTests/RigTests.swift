@@ -26,6 +26,48 @@ final class RigTests: XCTestCase {
         XCTAssertFalse(second.config.harnesses[0].enabled)
     }
 
+    func testPreferencesDecodeDefaultsForNewLocalizationAndDisplayKeys() throws {
+        let json = """
+        {
+          "version": 1,
+          "harnesses": [],
+          "projects": [],
+          "preferences": {}
+        }
+        """
+
+        let config = try JSONDecoder().decode(RigConfig.self, from: Data(json.utf8))
+
+        XCTAssertEqual(config.preferences.language, .en)
+        XCTAssertEqual(config.preferences.screenMode, .followActive)
+        XCTAssertNil(config.preferences.fixedScreenID)
+    }
+
+    @MainActor
+    func testConfigStoreRoundTripsLanguageAndDisplayPreferences() throws {
+        let url = temporaryDirectory().appendingPathComponent("config.json")
+        let first = ConfigStore(storeURL: url)
+        first.config.preferences.language = .zhHans
+        first.config.preferences.screenMode = .fixed
+        first.config.preferences.fixedScreenID = 12345
+        first.flushPendingSave()
+
+        let second = ConfigStore(storeURL: url)
+
+        XCTAssertEqual(second.config.preferences.language, .zhHans)
+        XCTAssertEqual(second.config.preferences.screenMode, .fixed)
+        XCTAssertEqual(second.config.preferences.fixedScreenID, 12345)
+    }
+
+    func testLocalizationSwitchesUserVisibleLabels() {
+        Localization.setLanguage(.zhHans)
+        defer { Localization.setLanguage(.en) }
+
+        XCTAssertEqual(loc("Settings"), "设置")
+        XCTAssertEqual(LaunchMode.prompt.label, "打开提示框")
+        XCTAssertEqual(ScreenMode.fixed.label, "固定屏幕")
+    }
+
     @MainActor
     func testConfigStoreAddProjectMakesItSelectedAndRecent() throws {
         let url = temporaryDirectory().appendingPathComponent("config.json")

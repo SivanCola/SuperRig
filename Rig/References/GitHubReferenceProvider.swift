@@ -4,20 +4,22 @@ struct GitHubReferenceProvider: ReferenceProvider {
     let id = "github"
     let displayName = "GitHub"
     let iconAssetName = "GitHub"
-    let scopeKind: String? = "Repo"
+    var scopeKind: String? { loc("Repo") }
 
-    let flavors: [ReferenceFlavor] = [
-        ReferenceFlavor(
-            id: "issue",
-            label: "Issues",
-            symbolName: "exclamationmark.circle"
-        ),
-        ReferenceFlavor(
-            id: "pr",
-            label: "PRs",
-            symbolName: "arrow.triangle.pull"
-        )
-    ]
+    var flavors: [ReferenceFlavor] {
+        [
+            ReferenceFlavor(
+                id: "issue",
+                label: loc("Issues"),
+                symbolName: "exclamationmark.circle"
+            ),
+            ReferenceFlavor(
+                id: "pr",
+                label: loc("PRs"),
+                symbolName: "arrow.triangle.pull"
+            )
+        ]
+    }
 
     // MARK: - Scope detection / resolution
 
@@ -46,12 +48,12 @@ struct GitHubReferenceProvider: ReferenceProvider {
 
     func resolveScope(_ identifier: String) async -> ScopeResolution {
         guard let parsed = Self.parseRepoIdentifier(identifier) else {
-            return .error("Use owner/name or a github.com URL.")
+            return .error(loc("Use owner/name or a github.com URL."))
         }
         let canonical = "\(parsed.owner)/\(parsed.name)"
 
         guard let gh = ShellRunner.resolve("gh") else {
-            return .error("gh: command not found")
+            return .error(loc("gh: command not found"))
         }
 
         do {
@@ -61,7 +63,7 @@ struct GitHubReferenceProvider: ReferenceProvider {
             )
             if result.exitCode != 0 {
                 let stderr = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-                return .error(stderr.isEmpty ? "Repo not found" : stderr)
+                return .error(stderr.isEmpty ? loc("Repo not found") : stderr)
             }
             let resolved = decodeNameWithOwner(result.stdout) ?? canonical
             return .ok(ReferenceScope(id: resolved, displayName: resolved))
@@ -78,11 +80,11 @@ struct GitHubReferenceProvider: ReferenceProvider {
         projectPath: String?
     ) async -> ProviderResult {
         guard let scope else {
-            return .noContext(message: "Select a repo")
+            return .noContext(message: loc("Select a repo"))
         }
 
         guard let gh = ShellRunner.resolve("gh") else {
-            return .error("gh: command not found")
+            return .error(loc("gh: command not found"))
         }
 
         let baseArgs: [String]
@@ -104,7 +106,7 @@ struct GitHubReferenceProvider: ReferenceProvider {
                 "--json", "number,title,url,author,updatedAt,isDraft"
             ]
         default:
-            return .error("Unknown flavor: \(flavor)")
+            return .error(String(format: loc("Unknown flavor: %@"), flavor))
         }
 
         do {
@@ -116,12 +118,13 @@ struct GitHubReferenceProvider: ReferenceProvider {
 
             if result.exitCode != 0 {
                 let message = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-                return .error(message.isEmpty ? "gh exited \(result.exitCode)" : message)
+                let fallback = String(format: loc("gh exited %@"), String(result.exitCode))
+                return .error(message.isEmpty ? fallback : message)
             }
 
             return .items(decodeRows(result.stdout, flavor: flavor))
         } catch ShellError.executableNotFound {
-            return .error("gh: command not found")
+            return .error(loc("gh: command not found"))
         } catch {
             return .error(error.localizedDescription)
         }

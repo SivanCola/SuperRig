@@ -31,11 +31,11 @@ enum WindowArranger {
         var errorDescription: String? {
             switch self {
             case .ghosttyWindowUnavailable:
-                "Rig could not find that Ghostty window for split view."
+                loc("Rig could not find that Ghostty window for split view.")
             case .browserWindowUnavailable:
-                "Rig opened the URL, but could not find the browser window to arrange."
+                loc("Rig opened the URL, but could not find the browser window to arrange.")
             case .accessibilityPermissionRequired:
-                "Rig needs Accessibility permission to arrange windows. Open System Settings > Privacy & Security > Accessibility, enable Rig, then try again."
+                loc("Rig needs Accessibility permission to arrange windows. Open System Settings > Privacy & Security > Accessibility, enable Rig, then try again.")
             }
         }
     }
@@ -57,7 +57,7 @@ enum WindowArranger {
         Self.log("[ARRANGE] captured \(captured.count) windows for \(sessions.count) sessions")
         guard !captured.isEmpty else { return }
 
-        guard let screen = NSScreen.main else { return }
+        guard let screen = targetScreen(containing: captured.first?.window) else { return }
         let frame = screen.visibleFrame
         let targetFrames = targetFrames(count: captured.count, layout: layout, in: frame)
 
@@ -129,7 +129,7 @@ enum WindowArranger {
         guard let ghosttyWindow = await resolveWindow(for: session) else {
             throw SharedSpaceError.ghosttyWindowUnavailable
         }
-        guard let screen = NSScreen.main else { return }
+        guard let screen = targetScreen(containing: ghosttyWindow) else { return }
 
         let targetFrames = sideBySideFrames(count: 2, in: screen.visibleFrame)
         let ghosttyFrame = targetFrames[0]
@@ -158,7 +158,6 @@ enum WindowArranger {
     static func openURLInNativeSplitView(_ url: URL, beside session: GhosttySession) async throws {
         try requireAccessibilityPermission()
 
-        let browserBundleID = defaultApplicationBundleIdentifier(for: url)
         guard let ghosttyWindow = await resolveWindow(for: session) else {
             throw SharedSpaceError.ghosttyWindowUnavailable
         }
@@ -182,7 +181,7 @@ enum WindowArranger {
         // macOS now owns the Split View picker. There is no public API to pick
         // the second window, so this prototype clicks the browser half after
         // giving Mission Control time to expose the candidate windows.
-        clickSplitCandidate(.right)
+        clickSplitCandidate(.right, on: targetScreen(containing: ghosttyWindow))
     }
 
     private static func captureWindows(for sessions: [GhosttySession]) async -> [(session: GhosttySession, window: AXUIElement)] {
@@ -586,11 +585,11 @@ enum WindowArranger {
         return true
     }
 
-    private static func clickSplitCandidate(_ side: NativeSplitSide) {
-        guard let screen = NSScreen.main else { return }
+    private static func clickSplitCandidate(_ side: NativeSplitSide, on screen: NSScreen?) {
+        guard let screen = screen ?? NSScreen.main else { return }
 
         let x = screen.frame.minX + screen.frame.width * side.candidateClickFraction
-        let y = screen.frame.height - (screen.frame.origin.y + screen.frame.height * 0.5)
+        let y = primaryScreenTopY - (screen.frame.minY + screen.frame.height * 0.5)
         let point = CGPoint(x: x, y: y)
 
         let source = CGEventSource(stateID: .hidSystemState)
@@ -722,10 +721,72 @@ enum WindowArranger {
         AXUIElementPerformAction(win, kAXRaiseAction as CFString)
     }
 
+    private static func targetScreen(containing window: AXUIElement?) -> NSScreen? {
+        guard let window, let frame = cocoaFrame(of: window) else {
+            return NSScreen.main ?? NSScreen.screens.first
+        }
+
+        let center = NSPoint(x: frame.midX, y: frame.midY)
+        if let screen = NSScreen.screens.first(where: { $0.frame.contains(center) }) {
+            return screen
+        }
+
+        return NSScreen.screens.max { lhs, rhs in
+            lhs.frame.intersection(frame).area < rhs.frame.intersection(frame).area
+        } ?? NSScreen.main
+    }
+
+    private static func cocoaFrame(of window: AXUIElement) -> NSRect? {
+        guard
+            let position = axPosition(of: window),
+            let size = axSize(of: window)
+        else { return nil }
+
+        return NSRect(
+            x: position.x,
+            y: primaryScreenTopY - position.y - size.height,
+            width: size.width,
+            height: size.height
+        )
+    }
+
+    private static func axPosition(of window: AXUIElement) -> CGPoint? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(window, kAXPositionAttribute as CFString, &value) == .success,
+              let value
+        else { return nil }
+
+        var point = CGPoint.zero
+        guard AXValueGetValue(value as! AXValue, .cgPoint, &point) else { return nil }
+        return point
+    }
+
+    private static func axSize(of window: AXUIElement) -> CGSize? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(window, kAXSizeAttribute as CFString, &value) == .success,
+              let value
+        else { return nil }
+
+        var size = CGSize.zero
+        guard AXValueGetValue(value as! AXValue, .cgSize, &size) else { return nil }
+        return size
+    }
+
+    private static var primaryScreenTopY: CGFloat {
+        let primary = NSScreen.screens.first { $0.frame.origin == .zero } ?? NSScreen.main
+        return primary?.frame.maxY ?? 0
+    }
+
     /// AX uses top-left screen coordinates; NSScreen uses bottom-left.
     private static func screenFlipY(_ y: CGFloat, height: CGFloat) -> CGFloat {
-        guard let screen = NSScreen.main else { return y }
-        return screen.frame.height - y - height
+        primaryScreenTopY - y - height
+    }
+}
+
+private extension NSRect {
+    var area: CGFloat {
+        guard !isNull, !isEmpty else { return 0 }
+        return width * height
     }
 }
 

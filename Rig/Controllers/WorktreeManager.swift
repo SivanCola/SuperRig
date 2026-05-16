@@ -15,8 +15,8 @@ enum WorktreeManager {
 
         var errorDescription: String? {
             switch self {
-            case .noProject: "No project selected"
-            case .notAGitRepo: "Project is not a git repository"
+            case .noProject: loc("No project selected")
+            case .notAGitRepo: loc("Project is not a git repository")
             case .creationFailed(let msg): msg
             }
         }
@@ -33,7 +33,7 @@ enum WorktreeManager {
     ) async throws -> WorktreeResult {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
-            throw WorktreeError.creationFailed("Worktree name is empty")
+            throw WorktreeError.creationFailed(loc("Worktree name is empty"))
         }
 
         let gitDir = (projectPath as NSString).appendingPathComponent(".git")
@@ -62,7 +62,7 @@ enum WorktreeManager {
         )
 
         guard let git = ShellRunner.resolve("git") else {
-            throw WorktreeError.creationFailed("git not found")
+            throw WorktreeError.creationFailed(loc("git not found"))
         }
 
         // git worktree add -b <branch> <path> main
@@ -74,7 +74,7 @@ enum WorktreeManager {
 
         if result.exitCode != 0 {
             let stderr = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-            throw WorktreeError.creationFailed(stderr.isEmpty ? "git worktree add failed" : stderr)
+            throw WorktreeError.creationFailed(stderr.isEmpty ? loc("git worktree add failed") : stderr)
         }
 
         return WorktreeResult(path: worktreePath, branch: branchName)

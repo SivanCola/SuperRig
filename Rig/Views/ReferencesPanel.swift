@@ -90,9 +90,12 @@ struct ReferencesPanel: View {
                     selectScope(detected, recordRecent: false)
                 } label: {
                     if detected.id == selectedScope?.id {
-                        Label("Detected: \(detected.displayName)", systemImage: "checkmark")
+                        Label(
+                            String(format: loc("Detected: %@"), detected.displayName),
+                            systemImage: "checkmark"
+                        )
                     } else {
-                        Text("Detected: \(detected.displayName)")
+                        Text(String(format: loc("Detected: %@"), detected.displayName))
                     }
                 }
             }
@@ -120,7 +123,10 @@ struct ReferencesPanel: View {
             Button {
                 openAddScope()
             } label: {
-                Label("Add \((provider.scopeKind ?? "scope").lowercased())…", systemImage: "plus")
+                Label(
+                    String(format: loc("Add %@…"), scopeKindLabel),
+                    systemImage: "plus"
+                )
             }
         } label: {
             HStack(spacing: 6) {
@@ -152,7 +158,11 @@ struct ReferencesPanel: View {
 
     private var scopeLabel: String {
         if let s = selectedScope { return s.displayName }
-        return "Select a \((provider.scopeKind ?? "scope").lowercased())"
+        return String(format: loc("Select a %@"), scopeKindLabel)
+    }
+
+    private var scopeKindLabel: String {
+        (provider.scopeKind ?? loc("scope")).lowercased()
     }
 
     private var addScopeInput: some View {
@@ -269,7 +279,7 @@ struct ReferencesPanel: View {
     private var content: some View {
         if provider.scopeKind != nil && selectedScope == nil {
             stateMessage(
-                "Pick a \((provider.scopeKind ?? "scope").lowercased()) to see items.",
+                String(format: loc("Pick a %@ to see items."), scopeKindLabel),
                 monospaced: false
             )
         } else if loadingKeys.contains(currentKey) {
@@ -334,7 +344,8 @@ struct ReferencesPanel: View {
     }
 
     private var emptyState: some View {
-        Text("No open \(selectedFlavor == "pr" ? loc("pull requests") : loc("items")).")
+        let itemKind = selectedFlavor == "pr" ? loc("pull requests") : loc("items")
+        return Text(String(format: loc("No open %@."), itemKind))
             .font(.caption)
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .center)

@@ -1,6 +1,6 @@
-# Rig
+# SuperRig
 
-Rig is a small macOS sidecar for Ghostty.
+SuperRig is a small macOS sidecar for Ghostty.
 
 It gives engineers a fast way to create, focus, arrange, and track terminal sessions across projects and coding harnesses. It controls real Ghostty windows through Ghostty AppleScript and macOS Accessibility APIs.
 
@@ -42,4 +42,12 @@ This builds the distributable macOS app.
 
 ## Notes
 
-Rig keeps runtime session state in memory. Ghostty window IDs and Accessibility references are not durable across app or Ghostty restarts.
+SuperRig keeps runtime session state in memory. Ghostty window IDs and Accessibility references are not durable across app or Ghostty restarts.
+
+## Attribution
+
+SuperRig is based on the original Rig project at https://github.com/backnotprop/rig.
+
+Ghostty is a separate terminal emulator project. SuperRig does not embed Ghostty, is not affiliated with or endorsed by Ghostty, and only controls installed Ghostty windows through Ghostty AppleScript support and macOS Accessibility APIs.
+
+This repository preserves the upstream git history so the original authorship remains visible.

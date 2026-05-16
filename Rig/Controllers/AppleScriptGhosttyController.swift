@@ -16,13 +16,13 @@ enum GhosttyControllerError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .scriptCompilationFailed:
-            "AppleScript could not be compiled."
+            loc("AppleScript could not be compiled.")
         case .scriptExecutionFailed(let message):
             message
         case .invalidScriptResult:
-            "Ghostty returned an unreadable AppleScript result."
+            loc("Ghostty returned an unreadable AppleScript result.")
         case .ghosttyNotInstalled:
-            "Ghostty is not installed in /Applications."
+            loc("Ghostty is not installed in /Applications.")
         }
     }
 }

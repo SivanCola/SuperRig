@@ -12,7 +12,7 @@ struct GeneralSettingsView: View {
     private var availableScreens: [ScreenOption] {
         NSScreen.screens.compactMap { screen in
             guard let id = screen.displayID else { return nil }
-            let name = screen.localizedName ?? "Display \(id)"
+            let name = screen.localizedName
             return ScreenOption(displayID: id, name: name)
         }
     }

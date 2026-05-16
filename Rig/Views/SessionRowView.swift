@@ -71,7 +71,7 @@ struct SessionRowView: View {
                             }
                         }
                         .buttonStyle(.plain)
-                        .help("Open \(server.url.absoluteString)")
+                        .help(String(format: loc("Open %@"), server.url.absoluteString))
 
                         Button {
                             onOpenServerInSplit(server)
@@ -103,7 +103,7 @@ struct SessionRowView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help("Open in native Split View")
+                        .help(loc("Open in native Split View"))
                         */
                     }
                 }
